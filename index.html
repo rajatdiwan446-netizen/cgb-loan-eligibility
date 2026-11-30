@@ -421,6 +421,7 @@ function removeOrn(btn){
   list[k].remove(); const v2 = $('orn2').children[k]; if (v2) v2.remove(); refreshOrn(); calc();
 }
 function refreshOrn(){
+  $('val2Box').classList.toggle('hide', !$('gold5L').checked);
   if (!$('orn1').children.length){ $('orn1').appendChild(ornCard(false)); $('orn2').appendChild(ornCard(true)); }
   while ($('orn2').children.length < $('orn1').children.length) $('orn2').appendChild(ornCard(true));
   const n = $('orn1').children.length;
@@ -1071,7 +1072,7 @@ function doPrint(){
 function toast(m){ const el=$('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
 function resetForm(){ $('f').reset(); $('orn1').innerHTML=''; $('orn2').innerHTML=''; $('val2Box').classList.add('hide'); $('gold5L').checked=false; $('goldEmiWrap').classList.remove('hide'); $('devWrap').classList.add('hide'); $('morWrap').classList.add('hide'); $('coList').innerHTML=''; setupForm(); refreshCo(); calc(); }
 $('f').addEventListener('input', ()=>{ refreshOrn(); $('cibil').disabled = $('ntc').checked; calc(); });
-$('f').addEventListener('change', e=>{ if (e.target.id==='devRate' && parseFloat($('devRate').value) < 0) $('devRate').value = Math.abs(parseFloat($('devRate').value)); $('devWrap').classList.toggle('hide', !$('devOn').checked); $('morWrap').classList.toggle('hide', !$('morOn').checked); $('goldEmiWrap').classList.toggle('hide', $('goldMode').value !== 'emi'); refreshOrn(); $('morHelp').textContent = `Maximum ${morMax()} months`; if (e.target.classList.contains('c-more')) onCoMore(e.target); $('cibil').disabled = $('ntc').checked; refreshCo(); calc(); });
+$('f').addEventListener('change', e=>{ if (e.target.id==='gold5L'){ $('val2Box').classList.toggle('hide', !e.target.checked); if (e.target.checked) setTimeout(()=>$('val2Box').scrollIntoView({behavior:'smooth', block:'start'}), 50); } if (e.target.id==='devRate' && parseFloat($('devRate').value) < 0) $('devRate').value = Math.abs(parseFloat($('devRate').value)); $('devWrap').classList.toggle('hide', !$('devOn').checked); $('morWrap').classList.toggle('hide', !$('morOn').checked); $('goldEmiWrap').classList.toggle('hide', $('goldMode').value !== 'emi'); refreshOrn(); $('morHelp').textContent = `Maximum ${morMax()} months`; if (e.target.classList.contains('c-more')) onCoMore(e.target); $('cibil').disabled = $('ntc').checked; refreshCo(); calc(); });
 drawLoans(); setupForm(); refreshCo(); refreshOrn(); calc();
 
 </script>
