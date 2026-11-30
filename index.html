@@ -621,7 +621,7 @@ function validate(){
     const g = c.querySelector('.o-gross'), n = c.querySelector('.o-net');
     if (g.classList.contains('bad') || n.classList.contains('bad')) return;
     const gv = parseFloat(clean(g.value)), nv = parseFloat(clean(n.value));
-    if (isFinite(gv) && isFinite(nv) && nv >= gv){ const m = 'Net wt must be less than gross wt'; setErr(n, m); errs.push([fieldName(n), m, n]); }
+    if (isFinite(gv) && isFinite(nv) && nv > gv){ const m = 'Net wt cannot be more than gross wt'; setErr(n, m); errs.push([fieldName(n), m, n]); }
   });
   return errs;
 }
