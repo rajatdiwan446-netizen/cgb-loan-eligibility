@@ -275,9 +275,10 @@ footer{max-width:1240px;margin:0 auto;padding:4px 20px 30px;color:var(--muted);f
         <div id="orn1"></div>
         <button class="btn sm" type="button" id="ornAdd" onclick="addOrn()">+ Add ornament</button>
 
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="gold5L"> <span><b>Loan amount is more than ₹5 lakh</b><small>Two different gold appraisers (valuers) are required — tick to open Valuer 2</small></span></label>
         <div id="val2Box" class="hide">
           <div class="sec">Second valuation — Valuer 2</div>
-          <div class="banner warn" style="margin:0 0 10px">Loan is above ₹5 lakh — valuation by two different gold appraisers is required. Enter Valuer 2's assessment for each ornament.</div>
+          <div class="banner warn" style="margin:0 0 10px">Loan above ₹5 lakh — valuation by two different gold appraisers is required (Gold Loan circular, para 15-viii). Enter Valuer 2's assessment for each ornament.</div>
           <label>Gold appraiser (valuer) 2 name <input type="text" id="val2Name" placeholder="optional" data-v="name" maxlength="60"></label>
           <div id="orn2"></div>
         </div>
@@ -824,9 +825,8 @@ function _calc(){
     const ibja = num('goldIbja'), bank = num('goldBank'), gRate = Math.min(ibja, bank);
     const o1 = getOrn('orn1'), wt1 = o1.reduce((a,x)=>a+x.w,0);
     const prov = goldLimit(wt1 * gRate);
-    const propAmt = applied > 0 ? Math.min(applied, prov) : prov;
-    const needV2 = propAmt > 5*L;
-    if ($('val2Box').classList.contains('hide') === needV2){ $('val2Box').classList.toggle('hide', !needV2); setTimeout(calc, 0); }
+    const needV2 = $('gold5L').checked;
+    $('val2Box').classList.toggle('hide', !needV2);
     let o2 = null, wt2 = null, wUsed = wt1, v2Missing = false;
     if (needV2){
       o2 = getOrn('orn2'); wt2 = o2.reduce((a,x)=>a+x.w,0);
@@ -843,6 +843,10 @@ function _calc(){
     const nAppr = needV2 ? 2 : 1, apprFee = +$('apprLoc').value * nAppr;
     note(`Gold appraiser charges payable by borrower: ${fmt(apprFee)}${nAppr>1?' (2 appraisers)':''}`);
     const caps = [['Gold value × LTV (75% up to ₹3 L / 65% above)', value > 0 ? goldLimit(value) : null]];
+    if (!needV2){
+      caps.push(['Single-valuer limit (₹5 lakh)', 5*L]);
+      if (value > 0 && goldLimit(value) > 5*L) note('Gold value supports more than ₹5 lakh — tick "Loan amount is more than ₹5 lakh" and enter Valuer 2 to sanction above ₹5 lakh');
+    } else if (!v2Missing && value > 0 && Math.min(goldLimit(value), applied > 0 ? applied : Infinity) <= 5*L) note('Loan works out to ₹5 lakh or less — second valuation not mandatory, but has been taken into account');
     if (mode === 'bullet') caps.push(['Bullet repayment ceiling', 2*L]);
     o = {name:'Gold Loan (P-Segment)', sub: {emi:'Demand loan · monthly EMI', bullet:'Demand loan · bullet repayment in 12 months', od:'Overdraft · 12 months, renewable'}[mode],
          src:'Gold Loan Master Circular CGB/2026-27/14 dt 01-04-2026 · Gold value circular CGB/2026-27/309 dt 02-11-2026',
@@ -1065,7 +1069,7 @@ function doPrint(){
   setTimeout(restore, 60000);
 }
 function toast(m){ const el=$('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
-function resetForm(){ $('f').reset(); $('orn1').innerHTML=''; $('orn2').innerHTML=''; $('val2Box').classList.add('hide'); $('goldEmiWrap').classList.remove('hide'); $('devWrap').classList.add('hide'); $('morWrap').classList.add('hide'); $('coList').innerHTML=''; setupForm(); refreshCo(); calc(); }
+function resetForm(){ $('f').reset(); $('orn1').innerHTML=''; $('orn2').innerHTML=''; $('val2Box').classList.add('hide'); $('gold5L').checked=false; $('goldEmiWrap').classList.remove('hide'); $('devWrap').classList.add('hide'); $('morWrap').classList.add('hide'); $('coList').innerHTML=''; setupForm(); refreshCo(); calc(); }
 $('f').addEventListener('input', ()=>{ refreshOrn(); $('cibil').disabled = $('ntc').checked; calc(); });
 $('f').addEventListener('change', e=>{ if (e.target.id==='devRate' && parseFloat($('devRate').value) < 0) $('devRate').value = Math.abs(parseFloat($('devRate').value)); $('devWrap').classList.toggle('hide', !$('devOn').checked); $('morWrap').classList.toggle('hide', !$('morOn').checked); $('goldEmiWrap').classList.toggle('hide', $('goldMode').value !== 'emi'); refreshOrn(); $('morHelp').textContent = `Maximum ${morMax()} months`; if (e.target.classList.contains('c-more')) onCoMore(e.target); $('cibil').disabled = $('ntc').checked; refreshCo(); calc(); });
 drawLoans(); setupForm(); refreshCo(); refreshOrn(); calc();
